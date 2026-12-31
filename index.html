@@ -2258,23 +2258,31 @@
             <input type="number" id="workerCostInput" inputmode="numeric" min="0" value="0" style="width:130px;" class="tabular" />
           </div>
           <div class="stat-row">
-            <span>Ad Campaign Cost</span>
-            <select id="adCampaignSelect" style="width:235px;" aria-label="Ad campaign cost per duration">
+            <span>Selling Subcategory</span>
+            <select id="incomeSubcatSelect" style="width:235px;" aria-label="Selling subcategory for accurate ad boost">
+              <option value="">Generic (No Subcategory — Approx.)</option>
+            </select>
+          </div>
+          <div class="stat-row">
+            <span>Ad Campaign</span>
+            <select id="adCampaignSelect" style="width:235px;" aria-label="Ad campaign selection">
               <option value="none">None ($0 / hr)</option>
-              <option value="small">Small — $1,000 / 15m ($4,000/hr)</option>
-              <option value="medium">Medium — $20,000 / 1h ($20,000/hr)</option>
-              <option value="large">Large — $500,000 / 3h ($166,667/hr)</option>
+              <option value="small">Small (+10% V/P) — $1,000 / 15m</option>
+              <option value="medium">Medium (+15% V/P) — $20,000 / 1h</option>
+              <option value="large">Large (+20% V/P) — $500,000 / 3h</option>
             </select>
           </div>
-          <div class="stat-row">
-            <span>Income Mode</span>
-            <select id="incomeModeSelect" style="width:190px;">
-              <option value="baseToTree">Base Income/HR → Income w/ MTs</option>
-              <option value="treeToBase">Income w/ MTs → Reverse Base/HR</option>
+          <div class="stat-row hidden" id="incomeAdModelRow">
+            <span>Ad Boost Math</span>
+            <select id="incomeAdModelSelect" style="width:235px;" aria-label="How visitor and price boosts combine">
+              <option value="mult">Multiplicative (Visitors × Price)</option>
+              <option value="add">Additive (Visitors + Price)</option>
+              <option value="price">Prices Only — Max Cap</option>
             </select>
           </div>
+          <div class="ad-an-subcat-info tabular hidden" id="incomeSubcatInfo" style="margin:6px 0 8px;"></div>
           <div class="stat-row">
-            <span id="incomeSourceLabel">Base Income / HR (w/o trees)</span>
+            <span id="incomeSourceLabel">Base Income / HR (w/o trees &amp; ads)</span>
             <input type="number" id="baseIncomeInput" inputmode="numeric" min="0" value="700000" style="width:150px;" class="tabular" />
           </div>
           <div class="stat-row" style="flex-wrap:wrap;gap:6px;">
@@ -2305,7 +2313,11 @@
           </div>
 
           <div style="margin-top:14px;padding-top:10px;border-top:1px solid var(--border);">
+            <div class="stat-row"><span>Money Tree Multiplier</span><strong class="tabular" id="calcMtMult">1.00x</strong></div>
+            <div class="stat-row hidden" id="calcAdBoostMultRow"><span>Ad Campaign Boost</span><strong class="tabular" id="calcAdBoostMult">+0.00%</strong></div>
+            <div class="stat-row hidden" id="calcCombinedMultRow"><span>Combined Multiplier (MT × Ad)</span><strong class="tabular" id="calcCombinedMult">1.00x</strong></div>
             <div class="stat-row hidden" id="calcBeforeAdsRow"><span>Income w/ MTs (Before Ads)</span><strong class="tabular" id="calcBeforeAds">$700,000</strong></div>
+            <div class="stat-row hidden" id="calcAdBoostHrRow"><span>Ad Boost Income / HR</span><strong class="tabular" id="calcAdBoostHr">+$0</strong></div>
             <div class="stat-row"><span>Ad Campaign Cost / HR</span><strong class="tabular" id="calcAdCostHr">$0</strong></div>
             <div class="stat-row"><span id="calcHourlyLabel">Hourly Income w/ MTs</span><strong class="tabular" id="calcHourly">$700,000</strong></div>
             <div class="stat-row"><span>Daily (24h)</span><strong class="tabular" id="calcDaily">$16,800,000</strong></div>
@@ -2318,8 +2330,8 @@
 
           <div class="ad-cost-box">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-              <strong class="small" style="color:var(--text-primary);">Ad Campaign Costs (click to toggle)</strong>
-              <span class="small muted">Only cost is deducted (no boost math)</span>
+              <strong class="small" style="color:var(--text-primary);">Ad Campaigns (click to toggle)</strong>
+              <span class="small muted" id="adCampaignTableNote">Select a subcategory for exact profit boost</span>
             </div>
             <div class="table-wrap" style="margin-top:6px;">
               <table class="ad-cost-table">
@@ -2329,15 +2341,14 @@
                     <th class="num">Buy Cost</th>
                     <th class="center">Duration</th>
                     <th class="num">Cost / HR</th>
-                    <th class="num">Cost / Day</th>
+                    <th class="num">Profit Boost</th>
+                    <th class="num">Net / HR</th>
                   </tr>
                 </thead>
                 <tbody id="adCampaignCostTbody"></tbody>
               </table>
             </div>
           </div>
-
-
         </div>
 
         <div class="panel">
@@ -2385,8 +2396,10 @@
           </div>
 
           <div style="margin-top:14px;padding-top:10px;border-top:1px solid var(--border);">
-            <div class="stat-row"><span>Simulated Multiplier</span><strong class="tabular" id="simMult">100.00%</strong></div>
-            <div class="stat-row"><span>Simulated Boost</span><strong class="tabular" id="simBoost">+0.00%</strong></div>
+            <div class="stat-row"><span>Simulated MT Multiplier</span><strong class="tabular" id="simMult">1.00x</strong></div>
+            <div class="stat-row"><span>Simulated MT Boost</span><strong class="tabular" id="simBoost">+0.00%</strong></div>
+            <div class="stat-row hidden" id="simAdBoostRow"><span>Simulated Ad Boost</span><strong class="tabular" id="simAdBoost">+0.00%</strong></div>
+            <div class="stat-row hidden" id="simCombinedRow"><span>Simulated Combined Multiplier</span><strong class="tabular" id="simCombinedMult">1.00x</strong></div>
             <div class="stat-row hidden" id="simAdCostRow"><span>Simulated Ad Cost / HR</span><strong class="tabular text-danger" id="simAdCostHr">$0</strong></div>
             <div class="stat-row"><span id="simHourlyLabel">Simulated Hourly Income</span><strong class="tabular" id="simHourly">$700,000</strong></div>
             <div class="stat-row"><span>Simulated Daily Income</span><strong class="tabular" id="simDaily">$16,800,000</strong></div>
@@ -2400,7 +2413,7 @@
           <h2 class="panel-title">📊 Imported Store Lifetime Stats <span class="small" id="storeStatsMeta"></span></h2>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button class="teal mini-btn" id="importStatsFromIncomeBtn">📷 Import from Screenshot</button>
-            <button class="primary mini-btn" id="useStoreAvgHrBtn" disabled>Use Avg Cash/HR as Income w/ MTs</button>
+            <button class="primary mini-btn" id="useStoreAvgHrBtn" disabled>Use Avg Cash/HR as Base Income</button>
             <button class="danger mini-btn" id="clearStoreStatsBtn" disabled>Clear</button>
           </div>
         </div>
@@ -3020,15 +3033,16 @@
     const COOKIE_PREFIX = 'rt2mt4_';
     const COOKIE_MAX_CHUNK_BYTES = 3200;
 
-    // In-game Ad Campaign cost definitions (cost only — boosts excluded per request)
+    // In-game Ad Campaign definitions (cost, duration, visitor & sell price boosts)
     const AD_CAMPAIGNS = [
-      { id: 'none',   code: 0, name: 'None',               cost: 0,      durationHours: 0,    durationLabel: '—' },
-      { id: 'small',  code: 1, name: 'Small Ad Campaign',  cost: 1000,   durationHours: 0.25, durationLabel: '15 min' },
-      { id: 'medium', code: 2, name: 'Medium Ad Campaign', cost: 20000,  durationHours: 1,    durationLabel: '1 hr' },
-      { id: 'large',  code: 3, name: 'Large Ad Campaign',  cost: 500000, durationHours: 3,    durationLabel: '3 hr' }
+      { id: 'none',   code: 0, name: 'None',               cost: 0,      durationHours: 0,    durationLabel: '—',      visitorBoost: 0,    priceBoost: 0 },
+      { id: 'small',  code: 1, name: 'Small Ad Campaign',  cost: 1000,   durationHours: 0.25, durationLabel: '15 min', visitorBoost: 0.10, priceBoost: 0.10 },
+      { id: 'medium', code: 2, name: 'Medium Ad Campaign', cost: 20000,  durationHours: 1,    durationLabel: '1 hr',   visitorBoost: 0.15, priceBoost: 0.15 },
+      { id: 'large',  code: 3, name: 'Large Ad Campaign',  cost: 500000, durationHours: 3,    durationLabel: '3 hr',   visitorBoost: 0.20, priceBoost: 0.20 }
     ];
     const AD_CAMPAIGN_BY_ID = new Map(AD_CAMPAIGNS.map(c => [c.id, c]));
     const AD_CAMPAIGN_BY_CODE = new Map(AD_CAMPAIGNS.map(c => [c.code, c]));
+    const AD_MODELS = ['mult', 'add', 'price'];
 
     function normalizeAdCampaignId(val) {
       if (typeof val === 'number' && AD_CAMPAIGN_BY_CODE.has(val)) return AD_CAMPAIGN_BY_CODE.get(val).id;
@@ -3036,10 +3050,85 @@
       return AD_CAMPAIGN_BY_ID.has(key) ? key : 'none';
     }
 
+    function normalizeAdModel(val) {
+      if (typeof val === 'number') return AD_MODELS[val] || 'mult';
+      return AD_MODELS.includes(val) ? val : 'mult';
+    }
+
+    function getAdModelCode(val) {
+      const idx = AD_MODELS.indexOf(normalizeAdModel(val));
+      return idx >= 0 ? idx : 0;
+    }
+
     function getAdCampaignInfo(id) {
       const c = AD_CAMPAIGN_BY_ID.get(normalizeAdCampaignId(id)) || AD_CAMPAIGNS[0];
       const costPerHr = c.durationHours > 0 ? (c.cost / c.durationHours) : 0;
       return { ...c, costPerHr };
+    }
+
+    function getIncomeSellable(subcatName) {
+      if (!subcatName) return null;
+      const s = SELLABLE_MAP.get(subcatName);
+      if (!s || !isSubcatAccessible(s)) return null;
+      return (s.sell - s.buy) > 0 ? s : null;
+    }
+
+    // Computes effective profit multiplier from an Ad Campaign stacked on top of Money Trees.
+    // When a subcategory is selected, uses exact RT2 floored sell price:
+    //   floor((buy + (sell - buy) * mtMult) * (1 + priceBoost)) - buy
+    // When generic (no subcategory), falls back to treating priceBoost 1:1 with profit.
+    function getAdBoostDetails(adInfo, mtMult, sellable, model = 'mult') {
+      const safeMtMult = Math.max(1, Number(mtMult) || 1);
+      const safeModel = normalizeAdModel(model);
+      const hasSubcat = Boolean(sellable && (sellable.sell - sellable.buy) > 0);
+      const baseProfit = hasSubcat ? (sellable.sell - sellable.buy) : 0;
+      const mtPrice = hasSubcat ? Math.floor(sellable.buy + baseProfit * safeMtMult) : null;
+      const mtProfit = hasSubcat ? (mtPrice - sellable.buy) : null;
+
+      if (!adInfo || adInfo.id === 'none') {
+        return {
+          adMult: 1,
+          adBoostRate: 0,
+          priceProfitBoost: 0,
+          visitorBoost: 0,
+          mtPrice,
+          adPrice: mtPrice,
+          mtProfit,
+          adProfit: mtProfit,
+          isExactSubcat: hasSubcat
+        };
+      }
+
+      const v = adInfo.visitorBoost || 0;
+      const p = adInfo.priceBoost || 0;
+      let priceProfitBoost = p;
+      let adPrice = null;
+      let adProfit = null;
+      let isExactSubcat = false;
+
+      if (hasSubcat && mtProfit > 0) {
+        adPrice = Math.floor((sellable.buy + baseProfit * safeMtMult) * (1 + p));
+        adProfit = adPrice - sellable.buy;
+        priceProfitBoost = (adProfit - mtProfit) / mtProfit;
+        isExactSubcat = true;
+      }
+
+      let adBoostRate = 0;
+      if (safeModel === 'add') adBoostRate = v + priceProfitBoost;
+      else if (safeModel === 'price') adBoostRate = priceProfitBoost;
+      else adBoostRate = (1 + v) * (1 + priceProfitBoost) - 1;
+
+      return {
+        adMult: 1 + adBoostRate,
+        adBoostRate,
+        priceProfitBoost,
+        visitorBoost: v,
+        mtPrice,
+        adPrice,
+        mtProfit,
+        adProfit,
+        isExactSubcat
+      };
     }
 
     // Given rank order from "EASIEST TO HARDEST MONEY TREES" sheet (#1 to #54 standard + Seasonal priority)
@@ -3399,7 +3488,8 @@
         income: {
           workerCostPerMin: 0,
           adCampaign: 'none',
-          mode: 'baseToTree',
+          subcat: '',
+          adModel: 'mult',
           baseIncomeHr: 700000,
           currNetWorth: 0,
           goalNetWorth: 1000000000
@@ -3488,11 +3578,13 @@
         g: encodeSparseArray(st.goals, 1),
         inc: [
           st.income.workerCostPerMin || 0,
-          st.income.mode === 'treeToBase' ? 1 : 0,
+          0,
           st.income.baseIncomeHr || 700000,
           st.income.currNetWorth || 0,
           st.income.goalNetWorth || 1000000000,
-          getAdCampaignInfo(st.income.adCampaign).code
+          getAdCampaignInfo(st.income.adCampaign).code,
+          SUBCAT_META.findIndex(sg => sg.subcat === st.income.subcat),
+          getAdModelCode(st.income.adModel)
         ],
         sim: [
           Math.max(0, Math.floor(st.sim.mt || 0)),
@@ -3529,12 +3621,20 @@
       next.militaryPass = c.mp !== undefined ? Boolean(c.mp) : hasAnyMilitarySales(next.sales);
       if (Array.isArray(c.inc) && c.inc.length >= 5) {
         next.income.workerCostPerMin = Math.max(0, Number(c.inc[0]) || 0);
-        next.income.mode = c.inc[1] ? 'treeToBase' : 'baseToTree';
         next.income.baseIncomeHr = Math.max(0, Number(c.inc[2]) || 700000);
         next.income.currNetWorth = Math.max(0, Number(c.inc[3]) || 0);
         next.income.goalNetWorth = Math.max(0, Number(c.inc[4]) || 1000000000);
         if (c.inc.length >= 6) {
           next.income.adCampaign = normalizeAdCampaignId(Number(c.inc[5]));
+        }
+        if (c.inc.length >= 7) {
+          const sIdx = Number(c.inc[6]);
+          next.income.subcat = (Number.isInteger(sIdx) && sIdx >= 0 && sIdx < SUBCAT_META.length)
+            ? SUBCAT_META[sIdx].subcat
+            : '';
+        }
+        if (c.inc.length >= 8) {
+          next.income.adModel = normalizeAdModel(Number(c.inc[7]));
         }
       }
       if (Array.isArray(c.sim) && c.sim.length >= 2) {
@@ -3700,7 +3800,12 @@
             if (leg.income) {
               Object.assign(next.income, leg.income);
               delete next.income.demandRush;
+              delete next.income.mode;
               next.income.adCampaign = normalizeAdCampaignId(next.income.adCampaign);
+              next.income.subcat = (typeof next.income.subcat === 'string' && SELLABLE_MAP.has(next.income.subcat))
+                ? next.income.subcat
+                : '';
+              next.income.adModel = normalizeAdModel(next.income.adModel);
             }
             if (leg.sim) {
               next.sim.mt = Math.max(0, Math.floor(Number(leg.sim.mt) || 0));
@@ -3840,27 +3945,40 @@
     function computeIncomeStats(summary) {
       const workerCostMin = Math.max(0, Number(state.income.workerCostPerMin) || 0);
       const workerCostHr = workerCostMin * 60;
+      const baseHr = Math.max(0, Number(state.income.baseIncomeHr) || 0);
+      const grossBaseHr = baseHr + workerCostHr;
+
+      const mtMult = summary.multiplier;
+      const grossWithMt = grossBaseHr * mtMult;
+      const hourlyBeforeAds = grossWithMt - workerCostHr;
+
       const adInfo = getAdCampaignInfo(state.income.adCampaign);
       const adCostHr = adInfo.costPerHr;
-      const mult = summary.multiplier;
-      let baseHr = 0;
-      let hourlyBeforeAds = 0;
+      const adModel = normalizeAdModel(state.income.adModel);
+      const sellable = getIncomeSellable(state.income.subcat);
+      const adBoost = getAdBoostDetails(adInfo, mtMult, sellable, adModel);
 
-      if (state.income.mode === 'baseToTree') {
-        baseHr = Math.max(0, Number(state.income.baseIncomeHr) || 0);
-        hourlyBeforeAds = (baseHr + workerCostHr) * mult - workerCostHr;
-      } else {
-        hourlyBeforeAds = Math.max(0, Number(state.income.baseIncomeHr) || 0);
-        baseHr = mult > 0 ? ((hourlyBeforeAds + workerCostHr) / mult - workerCostHr) : 0;
-      }
-
-      const hourlyWithMt = hourlyBeforeAds - adCostHr;
+      const combinedMult = mtMult * adBoost.adMult;
+      const grossWithMtAndAds = grossBaseHr * combinedMult;
+      const adBoostHr = grossWithMtAndAds - grossWithMt;
+      const hourlyWithMt = grossWithMtAndAds - workerCostHr - adCostHr;
+      const netAdImpactHr = hourlyWithMt - hourlyBeforeAds;
 
       return {
         baseHr,
+        workerCostHr,
+        grossBaseHr,
+        mtMult,
+        grossWithMt,
         hourlyBeforeAds,
         adInfo,
         adCostHr,
+        adModel,
+        sellable,
+        adBoost,
+        combinedMult,
+        adBoostHr,
+        netAdImpactHr,
         hourlyWithMt,
         daily: hourlyWithMt * 24,
         weekly: hourlyWithMt * 168,
@@ -4256,8 +4374,8 @@
       }
 
       document.getElementById('kpiHourly').textContent = fmtMoney(inc.hourlyWithMt);
-      document.getElementById('kpiDaily').textContent = inc.adCostHr > 0
-        ? `Daily: ${fmtMoney(inc.daily)} · Ad: -${fmtMoney(inc.adCostHr)}/hr`
+      document.getElementById('kpiDaily').textContent = inc.adInfo.id !== 'none'
+        ? `Daily: ${fmtMoney(inc.daily)} · Ad net: ${inc.netAdImpactHr >= 0 ? '+' : ''}${fmtMoney(inc.netAdImpactHr)}/hr`
         : `Daily: ${fmtMoney(inc.daily)}`;
 
       document.getElementById('kpiTotalSales').textContent = fmtNum(summary.totalSales);
@@ -4523,20 +4641,35 @@
       }).join('');
     }
 
-    function renderAdCampaignTable(activeId) {
+    function renderAdCampaignTable(inc) {
       const tbody = document.getElementById('adCampaignCostTbody');
       if (!tbody) return;
+      const activeId = inc.adInfo.id;
+
+      const noteEl = document.getElementById('adCampaignTableNote');
+      if (noteEl) {
+        noteEl.textContent = inc.sellable
+          ? `Includes visitor + price boost & cost · ${inc.sellable.subcat}`
+          : 'Generic approx. — select a subcategory for exact boost';
+      }
+
       tbody.innerHTML = AD_CAMPAIGNS.filter(c => c.id !== 'none').map(c => {
-        const costHr = c.cost / c.durationHours;
-        const costDay = costHr * 24;
+        const info = getAdCampaignInfo(c.id);
+        const boost = getAdBoostDetails(info, inc.mtMult, inc.sellable, inc.adModel);
+        const extraHr = inc.grossWithMt * boost.adBoostRate;
+        const netHr = extraHr - info.costPerHr;
         const isActive = c.id === activeId;
+        const netPrefix = netHr > 0 ? '+' : '';
+        const netColor = netHr > 0 ? 'var(--accent-mint)' : (netHr < 0 ? 'var(--danger)' : 'inherit');
+
         return `
-          <tr class="${isActive ? 'ad-row-active' : ''}" onclick="selectAdCampaign('${c.id}')" title="Click to ${isActive ? 'turn off' : 'apply'} ${c.name} cost">
+          <tr class="${isActive ? 'ad-row-active' : ''}" onclick="selectAdCampaign('${c.id}')" title="Click to ${isActive ? 'turn off' : 'apply'} ${c.name}">
             <td><strong>${c.name.replace(' Ad Campaign', '')}</strong>${isActive ? ' <span class="badge b-done" style="padding:1px 5px;font-size:0.64rem;">ACTIVE</span>' : ''}</td>
             <td class="num tabular">${fmtMoney(c.cost)}</td>
             <td class="center">${c.durationLabel}</td>
-            <td class="num tabular">${fmtMoney(costHr)}</td>
-            <td class="num tabular">${fmtMoney(costDay)}</td>
+            <td class="num tabular">${fmtMoney(info.costPerHr)}</td>
+            <td class="num tabular">+${(boost.adBoostRate * 100).toFixed(1)}%</td>
+            <td class="num tabular" style="color:${netColor};"><strong>${netPrefix}${fmtMoney(netHr)}</strong></td>
           </tr>
         `;
       }).join('');
@@ -4572,29 +4705,62 @@
 
     function renderIncomeTab(summary, inc) {
       const activeAdId = normalizeAdCampaignId(state.income.adCampaign);
+      const hasAd = activeAdId !== 'none';
       state.income.adCampaign = activeAdId;
+      state.income.adModel = inc.adModel;
 
       document.getElementById('workerCostInput').value = state.income.workerCostPerMin;
+      document.getElementById('incomeSubcatSelect').value = inc.sellable ? inc.sellable.subcat : '';
       document.getElementById('adCampaignSelect').value = activeAdId;
-      document.getElementById('incomeModeSelect').value = state.income.mode;
+      document.getElementById('incomeAdModelSelect').value = inc.adModel;
+      document.getElementById('incomeAdModelRow').classList.toggle('hidden', !hasAd);
       document.getElementById('baseIncomeInput').value = state.income.baseIncomeHr;
       syncNetWorthInputDisplay('curr');
       syncNetWorthInputDisplay('goal');
 
-      document.getElementById('incomeSourceLabel').textContent = state.income.mode === 'baseToTree'
-        ? 'Base Income / HR (w/o trees)'
-        : (inc.adCostHr > 0 ? 'Income w/ MTs (before ads)' : 'Current Income / HR (w/ trees)');
+      // Show subcategory price/profit breakdown when a subcategory is selected
+      const subcatInfoEl = document.getElementById('incomeSubcatInfo');
+      if (subcatInfoEl) {
+        if (inc.sellable) {
+          subcatInfoEl.classList.remove('hidden');
+          const b = inc.adBoost;
+          const adPriceText = hasAd
+            ? ` → <strong>${fmtMoney(b.adPrice)}</strong> w/ Ad (<strong style="color:var(--accent-mint);">${fmtMoney(b.adProfit)}</strong> profit/unit, +${(b.priceProfitBoost * 100).toFixed(1)}%)`
+            : '';
+          subcatInfoEl.innerHTML = `
+            <span><strong>${inc.sellable.subcat}</strong></span>
+            <span>Buy: <strong>${fmtMoney(inc.sellable.buy)}</strong></span>
+            <span>Sell w/ MT: <strong>${fmtMoney(b.mtPrice)}</strong> (${fmtMoney(b.mtProfit)} profit)${adPriceText}</span>
+          `;
+        } else if (hasAd) {
+          subcatInfoEl.classList.remove('hidden');
+          subcatInfoEl.innerHTML = `<span style="color:var(--warning);">Tip: Select your selling subcategory above for exact price-to-profit ad boost leverage (currently using generic +${(inc.adBoost.adBoostRate * 100).toFixed(1)}% estimate).</span>`;
+        } else {
+          subcatInfoEl.classList.add('hidden');
+        }
+      }
+
+      document.getElementById('calcMtMult').textContent = `${inc.mtMult.toFixed(2)}x`;
+      document.getElementById('calcAdBoostMultRow').classList.toggle('hidden', !hasAd);
+      document.getElementById('calcAdBoostMult').textContent =
+        `+${(inc.adBoost.adBoostRate * 100).toFixed(2)}% (${inc.adBoost.adMult.toFixed(2)}x)${inc.adBoost.isExactSubcat ? '' : ' est.'}`;
+
+      document.getElementById('calcCombinedMultRow').classList.toggle('hidden', !hasAd);
+      document.getElementById('calcCombinedMult').textContent = `${inc.combinedMult.toFixed(2)}x`;
 
       const beforeAdsRow = document.getElementById('calcBeforeAdsRow');
-      if (beforeAdsRow) beforeAdsRow.classList.toggle('hidden', inc.adCostHr <= 0);
+      if (beforeAdsRow) beforeAdsRow.classList.toggle('hidden', !hasAd);
       document.getElementById('calcBeforeAds').textContent = fmtMoney(inc.hourlyBeforeAds);
+
+      document.getElementById('calcAdBoostHrRow').classList.toggle('hidden', !hasAd);
+      document.getElementById('calcAdBoostHr').textContent = `+${fmtMoney(inc.adBoostHr)}`;
 
       const adCostEl = document.getElementById('calcAdCostHr');
       adCostEl.textContent = inc.adCostHr > 0 ? `-${fmtMoney(inc.adCostHr)}` : '$0';
       adCostEl.classList.toggle('text-danger', inc.adCostHr > 0);
 
-      document.getElementById('calcHourlyLabel').textContent = inc.adCostHr > 0
-        ? 'Hourly Income w/ MTs (Net)'
+      document.getElementById('calcHourlyLabel').textContent = hasAd
+        ? 'Hourly Income w/ MTs & Ads (Net)'
         : 'Hourly Income w/ MTs';
 
       document.getElementById('calcHourly').textContent = fmtMoney(inc.hourlyWithMt);
@@ -4622,9 +4788,9 @@
         calcGoalEl.classList.add('text-danger');
       }
 
-      renderAdCampaignTable(activeAdId);
+      renderAdCampaignTable(inc);
 
-      // Simulator (MT uncapped, BMT capped by active cap: 211 w/o Military Pass, 218 w/ it)
+      // Simulator (MT uncapped, BMT capped by active cap: 211 w/o Military Pass, 218 w/ it; stacks active Ad Campaign boost)
       const activeLmtCap = summary.activeLmtCap;
       const simMaxBtn = document.getElementById('simMaxLmtBtn');
       if (simMaxBtn) simMaxBtn.textContent = `Max BMT (${activeLmtCap})`;
@@ -4650,14 +4816,21 @@
 
       const simBoostPct = (simMt * 0.02 + simLmt * 0.20) * 100;
       const simMult = 1 + (simMt * 0.02 + simLmt * 0.20);
-      const workerCostHr = (Number(state.income.workerCostPerMin) || 0) * 60;
-      const simHourly = ((inc.baseHr + workerCostHr) * simMult - workerCostHr) - inc.adCostHr;
+      const simAdBoost = getAdBoostDetails(inc.adInfo, simMult, inc.sellable, inc.adModel);
+      const simCombinedMult = simMult * simAdBoost.adMult;
+      const simHourly = ((inc.baseHr + inc.workerCostHr) * simCombinedMult - inc.workerCostHr) - inc.adCostHr;
+
+      document.getElementById('simAdBoostRow').classList.toggle('hidden', !hasAd);
+      document.getElementById('simAdBoost').textContent =
+        `+${(simAdBoost.adBoostRate * 100).toFixed(2)}% (${simAdBoost.adMult.toFixed(2)}x)`;
+      document.getElementById('simCombinedRow').classList.toggle('hidden', !hasAd);
+      document.getElementById('simCombinedMult').textContent = `${simCombinedMult.toFixed(2)}x`;
 
       const simAdRow = document.getElementById('simAdCostRow');
       if (simAdRow) simAdRow.classList.toggle('hidden', inc.adCostHr <= 0);
       document.getElementById('simAdCostHr').textContent = inc.adCostHr > 0 ? `-${fmtMoney(inc.adCostHr)}` : '$0';
-      document.getElementById('simHourlyLabel').textContent = inc.adCostHr > 0
-        ? 'Simulated Hourly Income (Net)'
+      document.getElementById('simHourlyLabel').textContent = hasAd
+        ? 'Simulated Hourly Income (w/ Ads, Net)'
         : 'Simulated Hourly Income';
 
       document.getElementById('simMult').textContent = `${simMult.toFixed(2)}x`;
@@ -5039,7 +5212,12 @@
           if (obj.data.income && typeof obj.data.income === 'object') {
             Object.assign(next.income, obj.data.income);
             delete next.income.demandRush;
+            delete next.income.mode;
             next.income.adCampaign = normalizeAdCampaignId(next.income.adCampaign);
+            next.income.subcat = (typeof next.income.subcat === 'string' && SELLABLE_MAP.has(next.income.subcat))
+              ? next.income.subcat
+              : '';
+            next.income.adModel = normalizeAdModel(next.income.adModel);
           }
           if (obj.data.sim && typeof obj.data.sim === 'object') {
             next.sim.mt = Math.max(0, Math.floor(Number(obj.data.sim.mt) || 0));
@@ -5136,6 +5314,26 @@
         validVehs.push(String(idx));
       });
       if (validVehs.includes(prevVeh)) fitVehSel.value = prevVeh;
+
+      const incSubSel = document.getElementById('incomeSubcatSelect');
+      if (incSubSel) {
+        const accSellables = SELLABLES_DATA.filter(isSubcatAccessible);
+        const groupedSellables = new Map();
+        accSellables.forEach(s => {
+          if (!groupedSellables.has(s.group)) groupedSellables.set(s.group, []);
+          groupedSellables.get(s.group).push(s);
+        });
+        let html = '<option value="">Generic (No Subcategory — Approx.)</option>';
+        for (const [grp, list] of groupedSellables.entries()) {
+          html += `<optgroup label="${grp}">`;
+          list.forEach(s => {
+            html += `<option value="${s.subcat}">${s.subcat} (Buy ${fmtMoney(s.buy)} → Sell ${fmtMoney(s.sell)})</option>`;
+          });
+          html += '</optgroup>';
+        }
+        incSubSel.innerHTML = html;
+        incSubSel.value = getIncomeSellable(state.income.subcat) ? state.income.subcat : '';
+      }
     }
 
     function applyTheme() {
@@ -5240,13 +5438,18 @@
         saveState();
         renderAll();
       });
+      document.getElementById('incomeSubcatSelect').addEventListener('change', e => {
+        state.income.subcat = getIncomeSellable(e.target.value) ? e.target.value : '';
+        saveState();
+        renderAll();
+      });
       document.getElementById('adCampaignSelect').addEventListener('change', e => {
         state.income.adCampaign = normalizeAdCampaignId(e.target.value);
         saveState();
         renderAll();
       });
-      document.getElementById('incomeModeSelect').addEventListener('change', e => {
-        state.income.mode = e.target.value;
+      document.getElementById('incomeAdModelSelect').addEventListener('change', e => {
+        state.income.adModel = normalizeAdModel(e.target.value);
         saveState();
         renderAll();
       });
@@ -7264,11 +7467,10 @@
         const st = state.storeStats;
         if (!st || !st.cashEarned || !st.timePlayedHours) return;
         const avgHr = Math.round(st.cashEarned / st.timePlayedHours);
-        state.income.mode = 'treeToBase';
         state.income.baseIncomeHr = avgHr;
         saveState();
         renderAll();
-        showToast(`Set Income w/ MTs to lifetime avg ${fmtMoney(avgHr)}/hr`, 'ok');
+        showToast(`Set Base Income/HR to lifetime avg ${fmtMoney(avgHr)}/hr`, 'ok');
       });
 
       document.getElementById('clearStoreStatsBtn').addEventListener('click', () => {
@@ -7670,6 +7872,10 @@
         document.getElementById('adAnPullIncomeBtn').addEventListener('click', () => {
           const inc = computeIncomeStats(computeGlobalSummary());
           const hr = Math.max(0, Number(inc.hourlyBeforeAds) || 0);
+          if (state.income.subcat && SELLABLE_MAP.has(state.income.subcat)) {
+            anState.subcat = state.income.subcat;
+          }
+          anState.model = normalizeAdModel(state.income.adModel);
           anState.amount = anState.period === '5m' ? Math.round((hr / 12) * 100) / 100 : Math.round(hr);
           inputEl.value = String(anState.amount);
           saveAnState();
@@ -7690,6 +7896,10 @@
           if (!btn) return;
           const id = normalizeAdCampaignId(btn.getAttribute('data-apply-ad'));
           state.income.adCampaign = id;
+          if (anState.subcat && SELLABLE_MAP.has(anState.subcat)) {
+            state.income.subcat = anState.subcat;
+          }
+          state.income.adModel = normalizeAdModel(anState.model);
           saveState();
           renderAll();
           renderAdAnalysis();
