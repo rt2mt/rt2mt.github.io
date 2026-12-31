@@ -1236,6 +1236,104 @@
       margin-top: 2px;
     }
 
+    /* Worker Cost Selector Trigger & Modal */
+    .worker-trigger-btn {
+      background: #1d2024;
+      border: 1px solid #3c4249;
+      color: #ffffff;
+      padding: 6px 11px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-width: 235px;
+      cursor: pointer;
+    }
+    .worker-trigger-btn:hover {
+      background: #282e35;
+      border-color: var(--accent);
+    }
+    [data-theme="light"] .worker-trigger-btn {
+      background: #ffffff;
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+    [data-theme="light"] .worker-trigger-btn:hover {
+      background: #eef4f8;
+      border-color: var(--accent);
+    }
+    .worker-trigger-val {
+      color: var(--accent-mint);
+      font-weight: 800;
+    }
+    .worker-trigger-hint {
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      font-weight: 700;
+    }
+    .worker-notice-banner {
+      background: rgba(255, 223, 0, 0.12);
+      border: 2px solid var(--warning);
+      border-left: 6px solid var(--warning);
+      border-radius: 8px;
+      padding: 10px 13px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    [data-theme="light"] .worker-notice-banner {
+      background: rgba(181, 137, 0, 0.12);
+    }
+    .worker-notice-title {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--warning);
+      line-height: 1.3;
+    }
+    .worker-stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .worker-stepper button {
+      min-width: 28px;
+      height: 28px;
+      padding: 0;
+      justify-content: center;
+      font-size: 0.9rem;
+      font-weight: 800;
+    }
+    .worker-count-input {
+      width: 58px;
+      text-align: center;
+      padding: 4px 5px;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      background: #0d1114;
+      border: 1px solid #383e45;
+    }
+    [data-theme="light"] .worker-count-input {
+      background: #ffffff;
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+    .worker-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr));
+      gap: 8px;
+      margin-top: 12px;
+    }
+    @media (max-width: 640px) {
+      .worker-trigger-btn {
+        width: 100%;
+        min-width: 0;
+      }
+    }
+
     /* Ad Campaign Cost Mini Table */
     .ad-cost-box {
       margin-top: 12px;
@@ -2255,7 +2353,10 @@
 
           <div class="stat-row">
             <span>Worker Cost / Min</span>
-            <input type="number" id="workerCostInput" inputmode="numeric" min="0" value="0" style="width:130px;" class="tabular" />
+            <button type="button" id="workerCostTriggerBtn" class="worker-trigger-btn" aria-haspopup="dialog" aria-controls="workerModal" title="Click to select human workers (awake &amp; sleeping)">
+              <span class="worker-trigger-val tabular" id="workerCostTriggerVal">$0 / min</span>
+              <span class="worker-trigger-hint" id="workerCostTriggerHint">Select Workers 👷</span>
+            </button>
           </div>
           <div class="stat-row">
             <span>Selling Subcategory</span>
@@ -3001,6 +3102,51 @@
     </div>
   </div>
 
+  <!-- WORKER COST SELECTOR MODAL -->
+  <div class="modal-backdrop" id="workerModal" role="dialog" aria-modal="true" aria-labelledby="workerModalTitle">
+    <div class="modal-card" style="max-width:780px;">
+      <div class="modal-header">
+        <div class="modal-title" id="workerModalTitle">
+          👷 Worker Cost Selector
+          <span class="pill-tag pill-rank">HUMAN WORKERS ONLY</span>
+        </div>
+        <button type="button" id="closeWorkerModalBtn">✕ Close</button>
+      </div>
+      <div class="modal-body">
+        <div class="worker-notice-banner" role="note">
+          <span style="font-size:1.2rem;line-height:1;">🤖</span>
+          <div>
+            <div class="worker-notice-title">Only count human workers as robot workers don&apos;t get paid.</div>
+            <div class="small" style="margin-top:2px;">Sleeping workers are paid <strong>half (50%)</strong> of their normal wage per minute.</div>
+          </div>
+        </div>
+
+        <div id="workerLegacyNote" class="small hidden" style="margin-bottom:10px;padding:7px 10px;border-radius:6px;background:var(--bg-surface-2);border:1px solid var(--border-strong);"></div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Worker</th>
+                <th class="num">Wage / Min</th>
+                <th class="center">Awake (Full)</th>
+                <th class="center">Sleeping (½ Wage)</th>
+                <th class="num">Cost / Min</th>
+              </tr>
+            </thead>
+            <tbody id="workerModalTbody"></tbody>
+          </table>
+        </div>
+
+        <div class="worker-summary-grid" id="workerModalSummary"></div>
+      </div>
+      <div class="modal-footer" style="justify-content:space-between;flex-wrap:wrap;">
+        <button type="button" class="danger mini-btn" id="resetWorkersBtn">🗑️ Reset All (0)</button>
+        <button type="button" class="primary" id="closeWorkerModalFooterBtn">Done</button>
+      </div>
+    </div>
+  </div>
+
   <!-- CONFIRM MODAL -->
   <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true">
     <div class="modal-card sm">
@@ -3128,6 +3274,87 @@
         mtProfit,
         adProfit,
         isExactSubcat
+      };
+    }
+
+    // Human Worker wage definitions (robot workers are unpaid; sleeping workers cost half wage)
+    const WORKER_TYPES = [
+      { id: 'cashier',        name: 'Cashier',         icon: '🧾', rate: 20 },
+      { id: 'restocker',      name: 'Restocker',       icon: '📦', rate: 20 },
+      { id: 'janitor',        name: 'Janitor',         icon: '🧹', rate: 20 },
+      { id: 'manager',        name: 'Manager',         icon: '💼', rate: 40 },
+      { id: 'guard',          name: 'Guard',           icon: '🛡️', rate: 30 },
+      { id: 'deliveryDriver', name: 'Delivery Driver', icon: '🚚', rate: 30 },
+      { id: 'financeRep',     name: 'Finance Rep',     icon: '💰', rate: 40 }
+    ];
+
+    function createDefaultWorkers() {
+      const obj = {};
+      WORKER_TYPES.forEach(w => {
+        obj[w.id] = { awake: 0, sleeping: 0 };
+      });
+      return obj;
+    }
+
+    function normalizeWorkers(raw) {
+      const out = createDefaultWorkers();
+      if (!raw || typeof raw !== 'object') return out;
+      WORKER_TYPES.forEach(w => {
+        const entry = raw[w.id];
+        if (entry && typeof entry === 'object') {
+          out[w.id].awake = Math.max(0, Math.floor(Number(entry.awake) || 0));
+          out[w.id].sleeping = Math.max(0, Math.floor(Number(entry.sleeping) || 0));
+        }
+      });
+      return out;
+    }
+
+    function cloneWorkers(raw) {
+      return normalizeWorkers(raw);
+    }
+
+    function encodeWorkersCompact(raw) {
+      const norm = normalizeWorkers(raw);
+      const arr = [];
+      let anyNonZero = false;
+      WORKER_TYPES.forEach(w => {
+        const a = norm[w.id].awake;
+        const s = norm[w.id].sleeping;
+        if (a > 0 || s > 0) anyNonZero = true;
+        arr.push(a, s);
+      });
+      return anyNonZero ? arr : null;
+    }
+
+    function decodeWorkersCompact(arr) {
+      const out = createDefaultWorkers();
+      if (!Array.isArray(arr)) return out;
+      WORKER_TYPES.forEach((w, idx) => {
+        out[w.id].awake = Math.max(0, Math.floor(Number(arr[idx * 2]) || 0));
+        out[w.id].sleeping = Math.max(0, Math.floor(Number(arr[idx * 2 + 1]) || 0));
+      });
+      return out;
+    }
+
+    function computeWorkersSummary(raw) {
+      const norm = normalizeWorkers(raw);
+      let totalPerMin = 0;
+      let totalAwake = 0;
+      let totalSleeping = 0;
+      WORKER_TYPES.forEach(w => {
+        const a = norm[w.id].awake;
+        const s = norm[w.id].sleeping;
+        totalAwake += a;
+        totalSleeping += s;
+        totalPerMin += a * w.rate + s * (w.rate / 2);
+      });
+      return {
+        workers: norm,
+        totalAwake,
+        totalSleeping,
+        totalWorkers: totalAwake + totalSleeping,
+        totalPerMin,
+        totalPerHr: totalPerMin * 60
       };
     }
 
@@ -3487,6 +3714,7 @@
         collapsedGroups: {},
         income: {
           workerCostPerMin: 0,
+          workers: createDefaultWorkers(),
           adCampaign: 'none',
           subcat: '',
           adModel: 'mult',
@@ -3591,6 +3819,8 @@
           Math.min(LMT_CAP, Math.max(0, Math.floor(st.sim.lmt || 0)))
         ]
       };
+      const wkArr = encodeWorkersCompact(st.income.workers);
+      if (wkArr) compact.wk = wkArr;
       const jsonStr = JSON.stringify(compact);
       const crc = fnv1a32(jsonStr);
       return { raw: `${crc}.${toBase64Url(jsonStr)}`, crc };
@@ -3636,6 +3866,10 @@
         if (c.inc.length >= 8) {
           next.income.adModel = normalizeAdModel(Number(c.inc[7]));
         }
+      }
+      if (Array.isArray(c.wk)) {
+        next.income.workers = decodeWorkersCompact(c.wk);
+        next.income.workerCostPerMin = computeWorkersSummary(next.income.workers).totalPerMin;
       }
       if (Array.isArray(c.sim) && c.sim.length >= 2) {
         next.sim.mt = Math.max(0, Math.floor(Number(c.sim[0]) || 0));
@@ -3806,6 +4040,9 @@
                 ? next.income.subcat
                 : '';
               next.income.adModel = normalizeAdModel(next.income.adModel);
+              next.income.workers = normalizeWorkers(leg.income.workers);
+              const wkSum = computeWorkersSummary(next.income.workers);
+              if (wkSum.totalWorkers > 0) next.income.workerCostPerMin = wkSum.totalPerMin;
             }
             if (leg.sim) {
               next.sim.mt = Math.max(0, Math.floor(Number(leg.sim.mt) || 0));
@@ -4703,13 +4940,136 @@
       });
     }
 
+    function renderWorkerTriggerButton() {
+      const valEl = document.getElementById('workerCostTriggerVal');
+      const hintEl = document.getElementById('workerCostTriggerHint');
+      if (!valEl || !hintEl) return;
+
+      const wkSum = computeWorkersSummary(state.income.workers);
+      const costMin = Math.max(0, Number(state.income.workerCostPerMin) || 0);
+      valEl.textContent = `${fmtMoney(costMin)} / min`;
+
+      if (wkSum.totalWorkers > 0) {
+        const parts = [];
+        if (wkSum.totalAwake > 0) parts.push(`${wkSum.totalAwake} awake`);
+        if (wkSum.totalSleeping > 0) parts.push(`${wkSum.totalSleeping} sleeping`);
+        hintEl.textContent = `${parts.join(', ')} · ✏️`;
+      } else if (costMin > 0) {
+        hintEl.textContent = 'Legacy cost · Select 👷';
+      } else {
+        hintEl.textContent = 'Select Workers 👷';
+      }
+    }
+
+    function renderWorkerModal() {
+      const tbody = document.getElementById('workerModalTbody');
+      const summaryEl = document.getElementById('workerModalSummary');
+      const legacyNote = document.getElementById('workerLegacyNote');
+      if (!tbody || !summaryEl) return;
+
+      const wkSum = computeWorkersSummary(state.income.workers);
+      const savedCost = Math.max(0, Number(state.income.workerCostPerMin) || 0);
+
+      if (legacyNote) {
+        const showLegacy = wkSum.totalWorkers === 0 && savedCost > 0;
+        legacyNote.classList.toggle('hidden', !showLegacy);
+        if (showLegacy) {
+          legacyNote.innerHTML = `Currently using a saved legacy worker cost of <strong>${fmtMoney(savedCost)}/min</strong>. Adjust any worker count below (or click <strong>Reset All</strong>) to switch to exact worker-based billing.`;
+        }
+      }
+
+      tbody.innerHTML = WORKER_TYPES.map(w => {
+        const entry = wkSum.workers[w.id];
+        const halfRate = w.rate / 2;
+        const rowCost = entry.awake * w.rate + entry.sleeping * halfRate;
+        return `
+          <tr class="item-row">
+            <td>
+              <strong>${w.icon} ${w.name}</strong>
+            </td>
+            <td class="num tabular">
+              <div><strong>${fmtMoney(w.rate)}</strong>/min</div>
+              <div class="small muted">${fmtMoney(halfRate)}/min sleeping</div>
+            </td>
+            <td class="center">
+              <div class="worker-stepper">
+                <button type="button" class="mini-btn" onclick="stepWorkerCount('${w.id}', 'awake', -1)" aria-label="Decrease awake ${w.name}">−</button>
+                <input type="number" inputmode="numeric" min="0" class="worker-count-input" value="${entry.awake}"
+                  onchange="setWorkerCount('${w.id}', 'awake', this.value)" aria-label="Awake ${w.name} count" />
+                <button type="button" class="mini-btn emerald" onclick="stepWorkerCount('${w.id}', 'awake', 1)" aria-label="Increase awake ${w.name}">+</button>
+              </div>
+            </td>
+            <td class="center">
+              <div class="worker-stepper">
+                <button type="button" class="mini-btn" onclick="stepWorkerCount('${w.id}', 'sleeping', -1)" aria-label="Decrease sleeping ${w.name}">−</button>
+                <input type="number" inputmode="numeric" min="0" class="worker-count-input" value="${entry.sleeping}"
+                  onchange="setWorkerCount('${w.id}', 'sleeping', this.value)" aria-label="Sleeping ${w.name} count" />
+                <button type="button" class="mini-btn primary" onclick="stepWorkerCount('${w.id}', 'sleeping', 1)" aria-label="Increase sleeping ${w.name}">+</button>
+              </div>
+            </td>
+            <td class="num tabular"><strong style="color:${rowCost > 0 ? 'var(--accent-mint)' : 'var(--text-muted)'};">${fmtMoney(rowCost)}/min</strong></td>
+          </tr>
+        `;
+      }).join('');
+
+      summaryEl.innerHTML = `
+        <div class="store-stat-tile">
+          <div class="lbl">Human Workers</div>
+          <div class="val">${fmtNum(wkSum.totalWorkers)} <span class="small muted">(${wkSum.totalAwake} awake · ${wkSum.totalSleeping} sleeping)</span></div>
+        </div>
+        <div class="store-stat-tile">
+          <div class="lbl">Total Cost / Min</div>
+          <div class="val">${fmtMoney(wkSum.totalPerMin)}</div>
+        </div>
+        <div class="store-stat-tile">
+          <div class="lbl">Total Cost / HR</div>
+          <div class="val">${fmtMoney(wkSum.totalPerHr)}</div>
+        </div>
+      `;
+    }
+
+    function openWorkerModal() {
+      state.income.workers = normalizeWorkers(state.income.workers);
+      renderWorkerModal();
+      document.getElementById('workerModal').classList.add('open');
+    }
+
+    function closeWorkerModal() {
+      const modal = document.getElementById('workerModal');
+      if (modal) modal.classList.remove('open');
+    }
+
+    window.stepWorkerCount = function(workerId, status, delta) {
+      state.income.workers = normalizeWorkers(state.income.workers);
+      if (!state.income.workers[workerId]) return;
+      const cur = Number(state.income.workers[workerId][status]) || 0;
+      state.income.workers[workerId][status] = Math.max(0, cur + delta);
+      state.income.workerCostPerMin = computeWorkersSummary(state.income.workers).totalPerMin;
+      saveState();
+      renderAll();
+      renderWorkerModal();
+    };
+
+    window.setWorkerCount = function(workerId, status, val) {
+      state.income.workers = normalizeWorkers(state.income.workers);
+      if (!state.income.workers[workerId]) return;
+      state.income.workers[workerId][status] = Math.max(0, Math.floor(Number(val) || 0));
+      state.income.workerCostPerMin = computeWorkersSummary(state.income.workers).totalPerMin;
+      saveState();
+      renderAll();
+      renderWorkerModal();
+    };
+
     function renderIncomeTab(summary, inc) {
       const activeAdId = normalizeAdCampaignId(state.income.adCampaign);
       const hasAd = activeAdId !== 'none';
       state.income.adCampaign = activeAdId;
       state.income.adModel = inc.adModel;
 
-      document.getElementById('workerCostInput').value = state.income.workerCostPerMin;
+      renderWorkerTriggerButton();
+      if (document.getElementById('workerModal').classList.contains('open')) {
+        renderWorkerModal();
+      }
       document.getElementById('incomeSubcatSelect').value = inc.sellable ? inc.sellable.subcat : '';
       document.getElementById('adCampaignSelect').value = activeAdId;
       document.getElementById('incomeAdModelSelect').value = inc.adModel;
@@ -5139,7 +5499,7 @@
           easiestLmtOnly: Boolean(state.easiestLmtOnly),
           sales: state.sales.slice(),
           goals: state.goals.slice(),
-          income: { ...state.income },
+          income: { ...state.income, workers: cloneWorkers(state.income.workers) },
           sim: { ...state.sim },
           storeStats: state.storeStats ? { ...state.storeStats } : null
         }
@@ -5218,6 +5578,9 @@
               ? next.income.subcat
               : '';
             next.income.adModel = normalizeAdModel(next.income.adModel);
+            next.income.workers = normalizeWorkers(obj.data.income.workers);
+            const wkSum = computeWorkersSummary(next.income.workers);
+            if (wkSum.totalWorkers > 0) next.income.workerCostPerMin = wkSum.totalPerMin;
           }
           if (obj.data.sim && typeof obj.data.sim === 'object') {
             next.sim.mt = Math.max(0, Math.floor(Number(obj.data.sim.mt) || 0));
@@ -5433,10 +5796,19 @@
       });
 
       // Income & Simulator
-      document.getElementById('workerCostInput').addEventListener('change', e => {
-        state.income.workerCostPerMin = Math.max(0, Number(e.target.value) || 0);
+      document.getElementById('workerCostTriggerBtn').addEventListener('click', openWorkerModal);
+      document.getElementById('closeWorkerModalBtn').addEventListener('click', closeWorkerModal);
+      document.getElementById('closeWorkerModalFooterBtn').addEventListener('click', closeWorkerModal);
+      document.getElementById('workerModal').addEventListener('click', e => {
+        if (e.target.id === 'workerModal') closeWorkerModal();
+      });
+      document.getElementById('resetWorkersBtn').addEventListener('click', () => {
+        state.income.workers = createDefaultWorkers();
+        state.income.workerCostPerMin = 0;
         saveState();
         renderAll();
+        renderWorkerModal();
+        showToast('Reset all workers to 0 ($0/min)', 'warn');
       });
       document.getElementById('incomeSubcatSelect').addEventListener('change', e => {
         state.income.subcat = getIncomeSellable(e.target.value) ? e.target.value : '';
@@ -5727,7 +6099,7 @@
         } else {
           state.sales = stagedImportState.sales.slice();
           state.goals = stagedImportState.goals.slice();
-          state.income = { ...stagedImportState.income };
+          state.income = { ...stagedImportState.income, workers: cloneWorkers(stagedImportState.income.workers) };
           state.sim = { ...stagedImportState.sim };
           state.progressMode = stagedImportState.progressMode;
           state.paperQuirk = stagedImportState.paperQuirk;
@@ -5755,6 +6127,7 @@
         if (e.key === 'Escape') {
           closeConfirm();
           closeEasiestPopup();
+          closeWorkerModal();
           closeScreenshotModal();
           document.getElementById('dataModal').classList.remove('open');
         }
