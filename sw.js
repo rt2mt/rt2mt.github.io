@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rt2-mt-tracker-v12';
+const CACHE_NAME = 'rt2-mt-tracker-v13';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -28,7 +28,6 @@ self.addEventListener('fetch', event => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // Network-first for HTML/CSS/JS so GitHub Pages updates appear immediately, falling back to cache offline
   event.respondWith(
     fetch(req)
       .then(res => {

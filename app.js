@@ -6611,19 +6611,71 @@
             let cursorX = 1.0;
             const frontZ = plot.depth - 0.8;
 
-            // Underground Tram Station (10×3 tiles)
+            // Underground Tram Station (10×3 surface footprint descending below ground into subterranean tunnel vault)
             if (optState.hasTram) {
               const tx0 = cursorX, tx1 = Math.min(plot.width - 1, cursorX + 10);
               const tz0 = Math.max(plot.depth - transitDepth + 0.5, frontZ - 3);
-              const tramTip = '🚇 Underground Tram · 10×3 (30 tiles, center 4×3 usable) · $5,000,000 · Zero robbers';
+              const tramTip = '🚇 Underground Tram · 10×3 (30 tiles, center 4×3 usable) · Goes underground · $5,000,000 · Zero robbers';
+
+              // A. Subterranean Station Vault & Tunnel (extends underground beneath y = -1.2 down to y = -5.4)
+              // Outer dark concrete underground shaft/station chamber
+              pushBox(
+                tx0 - 0.3, -5.4, tz0 - 0.4,
+                tx1 + 0.3, -1.2, frontZ + 0.5,
+                { top: '#1e293b', front: '#1e293b', side: '#0f172a' },
+                'rgba(56, 189, 248, 0.55)', 0.9, -118, tramTip
+              );
+              // Underground subway rail tunnel tube running along X axis under the station
+              pushBox(
+                Math.max(0.2, tx0 - 2.6), -5.0, tz0 + 0.45,
+                Math.min(plot.width - 0.2, tx1 + 2.6), -2.4, frontZ - 0.45,
+                { top: '#0f172a', front: '#0b1320', side: '#020617' },
+                'rgba(56, 189, 248, 0.45)', 0.8, -122, tramTip
+              );
+              // Illuminated cyan underground platform strip + sleek subterranean tram car visible on the cutaway
+              pushBox(
+                tx0 + 0.6, -4.6, tz0 + 0.65,
+                tx1 - 0.6, -2.8, frontZ - 0.65,
+                { top: '#38bdf8', front: '#0284c7', side: '#0369a1' },
+                'rgba(250, 204, 21, 0.85)', 0.75, -116, tramTip
+              );
+
+              // B. Ground-Level Usable 4×3 Center Plaza (flush with surface)
               pushQuad(
                 [[tx0 + 3, 0.14, tz0], [tx0 + 7, 0.14, tz0], [tx0 + 7, 0.14, frontZ], [tx0 + 3, 0.14, frontZ]],
                 '#335c67', 'rgba(125,211,252,0.75)', 0.8, -8, tramTip
               );
-              pushBox(tx0, 0.08, tz0, tx0 + 3, 2.1, tz0 + 2, { top: '#e2e8f0', front: '#94a3b8', side: '#64748b' }, 'rgba(0,0,0,0.55)', 0.8, 1, tramTip);
-              pushBox(tx0, 0.08, tz0 + 2, tx0 + 3, 1.0, frontZ, { top: '#1e293b', front: '#facc15', side: '#0f172a' }, 'rgba(250,204,21,0.75)', 0.8, 1.2, tramTip);
-              pushBox(tx0 + 7, 0.08, tz0, tx1, 2.1, tz0 + 2, { top: '#e2e8f0', front: '#94a3b8', side: '#64748b' }, 'rgba(0,0,0,0.55)', 0.8, 1, tramTip);
-              pushBox(tx0 + 7, 0.08, tz0 + 2, tx1, 1.0, frontZ, { top: '#1e293b', front: '#facc15', side: '#0f172a' }, 'rgba(250,204,21,0.75)', 0.8, 1.2, tramTip);
+
+              // C. Left & Right Recessed 3×3 Stairwell / Escalator Openings Descending Underground
+              const drawUndergroundEntry = (ex0, ex1) => {
+                // Dark recessed stairwell pit opening flush on the ground
+                pushQuad(
+                  [[ex0, 0.15, tz0], [ex1, 0.15, tz0], [ex1, 0.15, frontZ], [ex0, 0.15, frontZ]],
+                  '#090d14', 'rgba(148, 163, 184, 0.85)', 0.9, -7, tramTip
+                );
+                // Descending escalator/stair treads stepping visually downward into the dark shaft
+                for (let step = 0; step < 4; step++) {
+                  const szA = tz0 + 0.25 + step * 0.62;
+                  const szB = szA + 0.45;
+                  const shade = ['#475569', '#334155', '#1e293b', '#0f172a'][step];
+                  pushQuad(
+                    [[ex0 + 0.25, 0.16, szA], [ex1 - 0.25, 0.16, szA], [ex1 - 0.25, 0.16, szB], [ex0 + 0.25, 0.16, szB]],
+                    shade, 'rgba(250, 204, 21, 0.45)', 0.6, -6.5 + step * 0.05, tramTip
+                  );
+                }
+                // Low perimeter safety glass/concrete guardrail walls around the pit (only 0.48 tall, not tall above-ground buildings)
+                pushBox(ex0, 0.10, tz0, ex1, 0.52, tz0 + 0.28, { top: '#cbd5e1', front: '#94a3b8', side: '#64748b' }, 'rgba(0,0,0,0.45)', 0.6, 0.4, tramTip);
+                pushBox(ex0, 0.10, tz0, ex0 + 0.24, 0.52, frontZ, { top: '#cbd5e1', front: '#94a3b8', side: '#64748b' }, 'rgba(0,0,0,0.45)', 0.6, 0.4, tramTip);
+                pushBox(ex1 - 0.24, 0.10, tz0, ex1, 0.52, frontZ, { top: '#cbd5e1', front: '#94a3b8', side: '#64748b' }, 'rgba(0,0,0,0.45)', 0.6, 0.4, tramTip);
+                // Yellow safety entry strip at front edge
+                pushQuad(
+                  [[ex0 + 0.24, 0.17, frontZ - 0.28], [ex1 - 0.24, 0.17, frontZ - 0.28], [ex1 - 0.24, 0.17, frontZ], [ex0 + 0.24, 0.17, frontZ]],
+                  '#facc15', 'rgba(0,0,0,0.45)', 0.5, -5.5, tramTip
+                );
+              };
+              drawUndergroundEntry(tx0, tx0 + 3);
+              drawUndergroundEntry(tx0 + 7, tx1);
+
               cursorX = tx1 + 1.2;
             }
 
@@ -7600,23 +7652,23 @@
           ctx.fillStyle = isLight ? '#0f1419' : '#ffffff';
           ctx.font = '800 24px "Ubuntu", sans-serif';
           ctx.textAlign = 'left';
-          ctx.fillText(storeTitle, 106, 72);
+          ctx.fillText(storeTitle, 106, 72, W - 344);
 
           ctx.fillStyle = isLight ? '#475569' : '#94a3b8';
           ctx.font = '700 13px "Ubuntu", sans-serif';
-          ctx.fillText(`Retail Tycoon 2 · ${fmtNum(sum.totalSales)} total units sold · Military Pass ${state.militaryPass ? 'ON' : 'OFF'}`, 106, 92);
+          ctx.fillText(`Retail Tycoon 2 · ${fmtNum(sum.totalSales)} total units sold · Military Pass ${state.militaryPass ? 'ON' : 'OFF'}`, 106, 92, W - 344);
 
-          roundRectPath(ctx, W - 226, 48, 176, 48, 10);
+          roundRectPath(ctx, W - 224, 48, 176, 48, 10);
           ctx.fillStyle = isLight ? '#e1f7eb' : 'rgba(0,185,92,0.18)';
           ctx.fill();
           ctx.strokeStyle = '#00b95c'; ctx.lineWidth = 2; ctx.stroke();
           ctx.fillStyle = isLight ? '#007a3d' : '#01d26a';
           ctx.font = '800 26px "Ubuntu", sans-serif';
           ctx.textAlign = 'center';
-          ctx.fillText(`${sum.multiplier.toFixed(2)}x`, W - 138, 76);
+          ctx.fillText(`${sum.multiplier.toFixed(2)}x`, W - 136, 76);
           ctx.fillStyle = isLight ? '#3a424b' : '#cfd5db';
           ctx.font = '700 11px "Ubuntu", sans-serif';
-          ctx.fillText('MT MULTIPLIER', W - 138, 91);
+          ctx.fillText('MT MULTIPLIER', W - 136, 91);
 
           const tiles = [
             { lbl: 'NORMAL MONEY TREES', val: fmtNum(sum.currentMt), sub: `+${(sum.currentMt * 0.02).toFixed(2)}x · EMT +${sum.sumBmtBonus}`, color: '#01d26a', icon: mtImg },
@@ -7625,7 +7677,8 @@
             { lbl: 'ACTIVE BOOSTS', val: inc.adInfo.id !== 'none' ? inc.adInfo.name.replace(' Ad Campaign', ' Ad') : 'No Ad', sub: `${inc.demandRush ? '⚡ Demand Rush ON' : (inc.sellable ? inc.sellable.subcat : 'Standard Rate')}`, color: '#2ea3e6', icon: null }
           ];
 
-          const cardW = 196, cardH = 110, gap = 12, startX = 48, startY = 116;
+          // Exact symmetrical 4-column grid inside 48..852 (4*192 + 3*12 = 804 = W - 96)
+          const cardW = 192, cardH = 110, gap = 12, startX = 48, startY = 116;
           tiles.forEach((t, i) => {
             const x = startX + i * (cardW + gap);
             roundRectPath(ctx, x, startY, cardW, cardH, 10);
@@ -7687,9 +7740,9 @@
           ctx.textAlign = 'left';
           ctx.fillStyle = isLight ? '#475569' : '#8b949e';
           ctx.font = '700 12px "Ubuntu", sans-serif';
-          ctx.fillText('🌳 rt2mt.github.io  ·  Retail Tycoon 2 Money Tree Tracker & Calculator', 50, H - 48);
+          ctx.fillText('🌳 rt2mt.github.io  ·  Retail Tycoon 2 Money Tree Tracker & Calculator', 48, H - 48);
           ctx.textAlign = 'right';
-          ctx.fillText(new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }), W - 50, H - 48);
+          ctx.fillText(new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }), W - 48, H - 48);
         }
 
         function openFlexCardModal() {
