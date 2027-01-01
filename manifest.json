@@ -1,0 +1,22 @@
+{
+  "name": "Retail Tycoon 2 Money Tree Tracker & Calculator",
+  "short_name": "RT2 MT Tracker",
+  "description": "Track Normal & Big Money Trees (211/218 cap), Ad Campaigns, Road to LB, 3D Store Optimizer, and RT2 Stats OCR.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0c1015",
+  "theme_color": "#0c1015",
+  "icons": [
+    {
+      "src": "apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "favicon.ico",
+      "sizes": "64x64 32x32 24x24 16x16",
+      "type": "image/x-icon"
+    }
+  ]
+}
