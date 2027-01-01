@@ -6147,9 +6147,9 @@
                 <div class="small muted">${fmtNum(rackCount)} racks × $500</div>
               </div>
               <div class="store-stat-tile">
-                <div class="lbl">Backroom Footprint</div>
+                <div class="lbl">Outdoor Storage Footprint</div>
                 <div class="val">${fmtNum(rackTiles)} tiles</div>
-                <div class="small muted">2×1 per rack · ${rackGroundPct.toFixed(1)}% of remaining ground</div>
+                <div class="small muted">2×1 per rack · ${rackGroundPct.toFixed(1)}% of open ground</div>
               </div>
               <div class="store-stat-tile">
                 <div class="lbl">Cargo Helicopter Waves</div>
@@ -6731,6 +6731,8 @@
           }
 
           // 3. Store Building Shell — Sized dynamically from optState.floorTiles!
+          const rackCount3d = Math.min(500, Math.max(0, Math.floor(Number(optState.storageRacks) || 0)));
+          const hasOutdoorRacks = showGround && cam3d.showRacks && rackCount3d > 0;
           const availW = plot.width - 4.0;
           const availD = Math.max(10.0, plot.depth - transitDepth - 3.0);
           const availArea = availW * availD;
@@ -6741,10 +6743,24 @@
           if (shopW * shopD < targetArea && shopW < availW) {
             shopW = Math.min(availW, targetArea / shopD);
           }
-          const bldX0 = (plot.width - shopW) / 2;
-          const bldX1 = bldX0 + shopW;
+          let bldX0 = (plot.width - shopW) / 2;
+          let bldX1 = bldX0 + shopW;
           const bldZ1 = Math.max(11.5, plot.depth - transitDepth - 1.5);
           const bldZ0 = Math.max(1.2, bldZ1 - shopD);
+
+          // Guarantee an exterior yard outside the store walls whenever outdoor Storage Racks are shown
+          if (hasOutdoorRacks) {
+            const minRightYard = 5.6;
+            const maxRightX = plot.width - 1.0 - minRightYard;
+            if (bldX1 > maxRightX) {
+              const shiftLeft = Math.min(Math.max(0, bldX0 - 1.2), bldX1 - maxRightX);
+              bldX0 -= shiftLeft;
+              bldX1 -= shiftLeft;
+              if (bldX1 > maxRightX) {
+                bldX1 = Math.max(bldX0 + 8, maxRightX);
+              }
+            }
+          }
           const actualShopTiles = Math.round((bldX1 - bldX0) * (bldZ1 - bldZ0));
 
           const roofTrees = plan.roofBmt;
@@ -6782,25 +6798,67 @@
             }
           }
 
-          // 3B. Storage Racks (2×1 tiles each, industrial orange shelving inside backroom of Floor 1)
-          const rackCount3d = Math.min(500, Math.max(0, Math.floor(Number(optState.storageRacks) || 0)));
-          if (showGround && cam3d.showRacks && rackCount3d > 0) {
-            const drawRacks = Math.min(rackCount3d, 96);
-            const rackTip = `📦 Storage Racks · ${fmtNum(rackCount3d)} racks (${fmtNum(rackCount3d * 500)} SU · ${fmtNum(rackCount3d * 2)} tiles · ${fmtMoney(rackCount3d * 500)})`;
-            let rx = bldX0 + 0.8;
-            let rz = bldZ0 + 0.6;
-            for (let k = 0; k < drawRacks; k++) {
-              if (rx + 2.1 > bldX1 - 0.6) {
-                rx = bldX0 + 0.8;
-                rz += 1.5;
+          // 3B. Outdoor Storage Racks (2×1 tiles each, industrial orange shelving OUTSIDE the store)
+          if (hasOutdoorRacks) {
+            const drawRacks = Math.min(rackCount3d, 160);
+            const rackTip = `📦 Outdoor Storage Racks · ${fmtNum(rackCount3d)} racks (${fmtNum(rackCount3d * 500)} SU · ${fmtNum(rackCount3d * 2)} tiles · ${fmtMoney(rackCount3d * 500)})`;
+            const rackZones = [
+              // Right exterior yard (outside right store wall)
+              { x0: bldX1 + 1.1, x1: plot.width - 0.8, z0: 1.0, z1: bldZ1 },
+              // Left exterior yard (outside left store wall)
+              { x0: 0.8, x1: bldX0 - 1.1, z0: 1.0, z1: bldZ1 },
+              // Rear exterior yard (behind back store wall)
+              { x0: bldX0, x1: bldX1, z0: 1.0, z1: bldZ0 - 1.1 }
+            ];
+
+            let remRacks = drawRacks;
+            const stepX = 2.15;
+            const stepZ = 1.35;
+            for (const zone of rackZones) {
+              if (remRacks <= 0) break;
+              if ((zone.x1 - zone.x0) < 2.0 || (zone.z1 - zone.z0) < 1.1) continue;
+
+              const placed = [];
+              let rx = zone.x0 + 0.35;
+              let rz = zone.z0 + 0.35;
+              while (remRacks > 0) {
+                if (rx + 1.85 > zone.x1 - 0.25) {
+                  rx = zone.x0 + 0.35;
+                  rz += stepZ;
+                }
+                if (rz + 0.9 > zone.z1 - 0.25) break;
+                placed.push({ x: rx, z: rz });
+                rx += stepX;
+                remRacks--;
               }
-              if (rz + 1.0 > bldZ1 - 1.5) break;
-              pushBox(
-                rx, 0.25, rz, rx + 1.85, 3.1, rz + 0.9,
-                { top: '#fb923c', front: '#ea580c', side: '#c2410c' },
-                'rgba(0,0,0,0.52)', 0.5, 1.1, rackTip
-              );
-              rx += 2.1;
+
+              if (placed.length > 0) {
+                let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+                for (const p of placed) {
+                  if (p.x < minX) minX = p.x;
+                  if (p.x + 1.85 > maxX) maxX = p.x + 1.85;
+                  if (p.z < minZ) minZ = p.z;
+                  if (p.z + 0.9 > maxZ) maxZ = p.z + 0.9;
+                }
+                // Concrete outdoor storage yard pad underneath the exterior racks
+                pushQuad(
+                  [
+                    [minX - 0.35, 0.08, minZ - 0.35],
+                    [maxX + 0.35, 0.08, minZ - 0.35],
+                    [maxX + 0.35, 0.08, maxZ + 0.35],
+                    [minX - 0.35, 0.08, maxZ + 0.35]
+                  ],
+                  isLight ? 'rgba(100, 116, 139, 0.42)' : 'rgba(51, 58, 66, 0.78)',
+                  'rgba(251, 146, 60, 0.72)', 0.85, -45, rackTip
+                );
+                for (const p of placed) {
+                  pushBox(
+                    p.x, 0.12, p.z, p.x + 1.85, 3.0, p.z + 0.9,
+                    { top: '#fb923c', front: '#ea580c', side: '#c2410c' },
+                    'rgba(0,0,0,0.52)', 0.5, 0.8, rackTip
+                  );
+                }
+              }
             }
           }
 
